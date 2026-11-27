@@ -1,0 +1,32 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./processed:/app/processed
+      - ./ml/models:/app/ml/models
+      - ./traffix.db:/app/traffix.db
+    environment:
+      - DATABASE_URL=sqlite:///./traffix.db
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./processed:/app/processed
+      - ./ml/models:/app/ml/models
+      - ./traffix.db:/app/traffix.db
+    depends_on:
+      - api
+    command: streamlit run frontend/app.py --server.port 8501 --server.address 0.0.0.0
